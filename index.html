@@ -5,69 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GlazedKimpabAir</title>
 <link rel="icon" type="image/png" href="Screenshot_2026-04-15_212708-removebg-preview.png">
+<link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 <style>
-  :root {
-    --navy: #14294b;
-    --red: #c8102e;
-    --bg: #ffffff;
-    --panel: #eef1f5;
-    --text: #1d2330;
-    --muted: #5d6677;
-    --line: #cfd5de;
-  }
-  .dark {
-    --bg: #12151c;
-    --panel: #1b202b;
-    --text: #e4e7ed;
-    --muted: #98a1b2;
-    --line: #323a49;
-  }
-
-  * { box-sizing: border-box; }
-
-  body {
-    margin: 0;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 16px;
-    line-height: 1.5;
-    color: var(--text);
-    background: var(--bg);
-  }
-
-  a { color: var(--navy); }
-  .dark a { color: #8fb4ee; }
-
-  /* header */
-  header {
-    background: var(--navy);
-    color: #fff;
-  }
-  .bar {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 8px 20px;
-    display: flex;
-    align-items: center;
-    gap: 22px;
-  }
-  .bar img { height: 42px; display: block; }
-  .bar a {
-    color: #fff;
-    text-decoration: none;
-    font-size: 15px;
-  }
-  .bar a:hover { text-decoration: underline; }
-  #darkToggle {
-    margin-left: auto;
-    font: inherit;
-    font-size: 13px;
-    background: none;
-    color: #fff;
-    border: 1px solid rgba(255,255,255,.5);
-    padding: 4px 10px;
-    cursor: pointer;
-  }
-  #darkToggle:hover { background: rgba(255,255,255,.12); }
 
   /* hero */
   .hero {
@@ -171,19 +111,6 @@
     gap: 30px;
   }
 
-  footer {
-    margin-top: 50px;
-    background: var(--panel);
-    border-top: 1px solid var(--line);
-    font-size: 14px;
-    color: var(--muted);
-  }
-  footer div {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 18px 20px;
-  }
-
   .news { list-style: none; padding: 0; margin: 0; max-width: 760px; }
   .news li {
     display: flex;
@@ -200,7 +127,6 @@
     .two { grid-template-columns: 1fr; }
     .search input { width: 100%; }
     .search form > div { flex: 1 1 100%; }
-    .bar { flex-wrap: wrap; gap: 10px 16px; }
   }
 </style>
 </head>
