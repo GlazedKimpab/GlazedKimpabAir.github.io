@@ -97,7 +97,32 @@
   }
   .dark td.maker img { background: #fff; padding: 2px 4px; }
   td.name a { font-weight: bold; }
-  td.name span { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
+  tr.plane:hover td { background: var(--panel); }
+  tr.plane { cursor: default; }
+
+  /* hover-open detail row */
+  tr.detail td { padding: 0; border-bottom: 0; }
+  tr.detail .wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .3s ease;
+  }
+  tr.detail .inner { overflow: hidden; min-height: 0; }
+  tr.plane:hover + tr.detail .wrap,
+  tr.detail:hover .wrap,
+  tr.detail.open .wrap { grid-template-rows: 1fr; }
+  tr.plane:hover + tr.detail td,
+  tr.detail:hover td,
+  tr.detail.open td { border-bottom: 1px solid var(--line); }
+  tr.detail .box {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    padding: 14px 12px;
+    background: var(--panel);
+  }
+  tr.detail .box img { width: 360px; max-width: 45%; height: auto; display: block; }
+  tr.detail .box p { margin: 0; max-width: 50ch; }
 
   footer {
     margin-top: 50px;
@@ -110,6 +135,8 @@
 
   @media (max-width: 700px) {
     .bar { flex-wrap: wrap; gap: 10px 16px; }
+    tr.detail .box { flex-direction: column; align-items: flex-start; }
+    tr.detail .box img { max-width: 100%; width: 100%; }
   }
 </style>
 </head>
@@ -121,6 +148,7 @@
     <a href="index.html">Home</a>
     <a href="fleet.html">Fleet</a>
     <a href="destinations.html">Destinations</a>
+    <a href="announcements.html">Announcements</a>
     <a href="about.html">About us</a>
     <button id="darkToggle" type="button">Dark mode</button>
   </div>
@@ -128,7 +156,7 @@
 
 <main>
   <h1>Our fleet</h1>
-  <p class="intro">Nine aircraft types, from a turboprop for island hops to the 747 we fly on heritage flights. Click an aircraft for details.</p>
+  <p class="intro">Thirteen aircraft types, from a turboprop for island hops to the 747 we fly on heritage flights. Hover over an aircraft (or tap it on a phone) to see a short description and a picture.</p>
 
   <div class="scroll">
   <table>
@@ -136,67 +164,153 @@
       <th>Maker</th><th>Aircraft</th><th>Seats</th><th>Range</th><th>Type</th>
     </tr>
 
-    <tr>
-      <td class="maker"><img src="Screenshot 2026-11-01 233843.png" alt="Airbus"></td>
-      <td class="name"><a href="a350.html">Airbus A350-1000</a>
-        <span>Flagship long-haul. Top-notch comfort and quiet cabins.</span></td>
+    <tr class="plane">
+      <td class="maker"><img src="Airbus-Logo-2017-scaled-removebg-preview (1).png" alt="Airbus"></td>
+      <td class="name"><a href="a350.html">Airbus A350-1000</a></td>
       <td>350-410</td><td>16,100 km</td><td>Wide-body</td>
     </tr>
+    <tr class="detail">
+      <td colspan="5"><div class="wrap"><div class="inner"><div class="box">
+          <img src="fleet-a350-1000.jpg" alt="Airbus A350-1000">
+          <p>Flagship long-haul. Next-gen comfort and very quiet cabins.</p>
+        </div></div></div></td>
+    </tr>
 
-    <tr>
+    <tr class="plane">
       <td class="maker"><img src="Airbus-Logo-2017-scaled-removebg-preview (1).png" alt="Airbus"></td>
-      <td class="name"><a href="a330neo.html">Airbus A330-900neo</a>
-        <span>Fuel-efficient widebody for medium and long-haul routes.</span></td>
+      <td class="name"><a href="a330neo.html">Airbus A330-900neo</a></td>
       <td>260-300</td><td>13,300 km</td><td>Wide-body</td>
     </tr>
+    <tr class="detail">
+      <td colspan="5"><div class="wrap"><div class="inner"><div class="box">
+          <p>Fuel-efficient widebody for medium and long-haul routes.</p>
+        </div></div></div></td>
+    </tr>
 
-    <tr>
+    <tr class="plane">
       <td class="maker"><img src="Airbus-Logo-2017-scaled-removebg-preview (1).png" alt="Airbus"></td>
-      <td class="name"><a href="a320neo.html">Airbus A320neo</a>
-        <span>Our workhorse for domestic, regional and short international flights.</span></td>
+      <td class="name"><a href="a320neo.html">Airbus A320neo</a></td>
       <td>150-180</td><td>6,300 km</td><td>Narrow-body</td>
     </tr>
+    <tr class="detail">
+      <td colspan="5"><div class="wrap"><div class="inner"><div class="box">
+          <p>Our workhorse for domestic, regional and short international flights.</p>
+        </div></div></div></td>
+    </tr>
 
-    <tr>
+    <tr class="plane">
+      <td class="maker"><img src="Airbus-Logo-2017-scaled-removebg-preview (1).png" alt="Airbus"></td>
+      <td class="name">Airbus A319neo</td>
+      <td>140-160</td><td>6,850 km</td><td>Narrow-body</td>
+    </tr>
+    <tr class="detail">
+      <td colspan="5"><div class="wrap"><div class="inner"><div class="box">
+          <img src="fleet-a319neo.jpg" alt="Airbus A319neo">
+          <p>A shorter A320neo with the same new engines, for routes that need a bit less capacity.</p>
+        </div></div></div></td>
+    </tr>
+
+    <tr class="plane">
+      <td class="maker"><img src="Airbus-Logo-2017-scaled-removebg-preview (1).png" alt="Airbus"></td>
+      <td class="name">Airbus A318</td>
+      <td>107-132</td><td>5,700 km</td><td>Narrow-body</td>
+    </tr>
+    <tr class="detail">
+      <td colspan="5"><div class="wrap"><div class="inner"><div class="box">
+          <img src="fleet-a318.jpg" alt="Airbus A318">
+          <p>The smallest jet in the A320 family, good for thinner routes and short hops.</p>
+        </div></div></div></td>
+    </tr>
+
+    <tr class="plane">
       <td class="maker"><img src="Boeing-Logo-700x394.png" alt="Boeing"></td>
-      <td class="name"><a href="b737max8.html">Boeing 737 MAX 8</a>
-        <span>Modern narrowbody for medium-haul, with better fuel burn.</span></td>
+      <td class="name">Boeing 787-9 Dreamliner</td>
+      <td>290-330</td><td>14,140 km</td><td>Wide-body</td>
+    </tr>
+    <tr class="detail">
+      <td colspan="5"><div class="wrap"><div class="inner"><div class="box">
+          <img src="fleet-787-9.jpg" alt="Boeing 787-9 Dreamliner">
+          <p>Efficient long-haul twin with big windows and a quiet, comfortable cabin.</p>
+        </div></div></div></td>
+    </tr>
+
+    <tr class="plane">
+      <td class="maker"><img src="Boeing-Logo-700x394.png" alt="Boeing"></td>
+      <td class="name">Boeing 777-300ER</td>
+      <td>350-550</td><td>13,650 km</td><td>Wide-body</td>
+    </tr>
+    <tr class="detail">
+      <td colspan="5"><div class="wrap"><div class="inner"><div class="box">
+          <img src="fleet-777-300er.jpg" alt="Boeing 777-300ER">
+          <p>A big twin-engine long-haul jet for our busiest routes.</p>
+        </div></div></div></td>
+    </tr>
+
+    <tr class="plane">
+      <td class="maker"><img src="Boeing-Logo-700x394.png" alt="Boeing"></td>
+      <td class="name"><a href="b737max8.html">Boeing 737 MAX 8</a></td>
       <td>162-178</td><td>6,570 km</td><td>Narrow-body</td>
     </tr>
+    <tr class="detail">
+      <td colspan="5"><div class="wrap"><div class="inner"><div class="box">
+          <img src="fleet-737max8.jpg" alt="Boeing 737 MAX 8">
+          <p>Modern narrowbody for medium-haul, with better fuel burn.</p>
+        </div></div></div></td>
+    </tr>
 
-    <tr>
+    <tr class="plane">
       <td class="maker"><img src="Boeing-Logo-700x394.png" alt="Boeing"></td>
-      <td class="name"><a href="b747-200.html">Boeing 747-200 &ldquo;The Kimbap Queen&rdquo;</a>
-        <span>Our legacy jumbo, restored for special heritage flights.</span></td>
+      <td class="name"><a href="b747-200.html">Boeing 747-200 &ldquo;The Kimbap Queen&rdquo;</a></td>
       <td>366-452</td><td>12,700 km</td><td>Wide-body</td>
     </tr>
+    <tr class="detail">
+      <td colspan="5"><div class="wrap"><div class="inner"><div class="box">
+          <p>Our legacy jumbo, restored for special heritage flights.</p>
+        </div></div></div></td>
+    </tr>
 
-    <tr>
+    <tr class="plane">
       <td class="maker"><img src="Boeing-Logo-700x394.png" alt="Boeing"></td>
-      <td class="name"><a href="b767-300er.html">Boeing 767-300ER</a>
-        <span>Twin-aisle aircraft for mid-range international routes.</span></td>
+      <td class="name"><a href="b767-300er.html">Boeing 767-300ER</a></td>
       <td>218-269</td><td>11,000 km</td><td>Wide-body</td>
     </tr>
+    <tr class="detail">
+      <td colspan="5"><div class="wrap"><div class="inner"><div class="box">
+          <p>Twin-aisle aircraft for mid-range international routes.</p>
+        </div></div></div></td>
+    </tr>
 
-    <tr>
+    <tr class="plane">
       <td class="maker"><img src="McDonnell-Douglas-Logo.png" alt="McDonnell Douglas"></td>
-      <td class="name"><a href="md11.html">McDonnell Douglas MD-11</a>
-        <span>Long-haul tri-jet, known for its range and unusual shape.</span></td>
+      <td class="name"><a href="md11.html">McDonnell Douglas MD-11</a></td>
       <td>285-323</td><td>12,455 km</td><td>Wide-body tri-jet</td>
     </tr>
-
-    <tr>
-      <td class="maker"><img src="Atr_new.png" alt="ATR"></td>
-      <td class="name"><a href="atr72600.html">ATR 72-600</a>
-        <span>Short-haul turboprop for short runways and island hops.</span></td>
-      <td>70</td><td>1,500 km</td><td>Turboprop</td>
+    <tr class="detail">
+      <td colspan="5"><div class="wrap"><div class="inner"><div class="box">
+          <p>Long-haul tri-jet, known for its range and unusual shape.</p>
+        </div></div></div></td>
     </tr>
 
-    <tr>
+    <tr class="plane">
+      <td class="maker"><img src="Atr_new.png" alt="ATR"></td>
+      <td class="name"><a href="atr72600.html">ATR 72-600</a></td>
+      <td>70</td><td>1,500 km</td><td>Turboprop</td>
+    </tr>
+    <tr class="detail">
+      <td colspan="5"><div class="wrap"><div class="inner"><div class="box">
+          <p>Short-haul turboprop for short runways and island hops.</p>
+        </div></div></div></td>
+    </tr>
+
+    <tr class="plane">
       <td class="maker"><img src="logo_lockheed_martin_-1030x156.png" alt="Lockheed"></td>
-      <td class="name"><a href="l1011.html">Lockheed L-1011-1 TriStar</a>
-        <span>Wide-body tri-jet with a smooth ride and the S-duct middle engine.</span></td>
+      <td class="name"><a href="l1011.html">Lockheed L-1011-1 TriStar</a></td>
       <td>250-330</td><td>6,100 km</td><td>Wide-body tri-jet</td>
+    </tr>
+    <tr class="detail">
+      <td colspan="5"><div class="wrap"><div class="inner"><div class="box">
+          <p>Wide-body tri-jet with a smooth ride and the S-duct middle engine.</p>
+        </div></div></div></td>
     </tr>
   </table>
   </div>
@@ -221,6 +335,14 @@
     try { localStorage.setItem("gka-dark", body.classList.contains("dark") ? "1" : "0"); } catch (e) {}
     label();
   };
+  // tap to open the detail row on touch screens
+  var planes = document.querySelectorAll("tr.plane");
+  for (var i = 0; i < planes.length; i++) {
+    planes[i].onclick = function (e) {
+      if (e.target.tagName === "A") return;
+      this.nextElementSibling.classList.toggle("open");
+    };
+  }
 </script>
 
 </body>
