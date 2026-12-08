@@ -66,7 +66,7 @@ var GKA = (function () {
     register: function (user, pass) {
       user = clean(user);
       if (!/^[a-z0-9._-]{3,20}$/.test(user)) return Promise.resolve({ ok: false, msg: "Username: 3-20 letters, numbers, dots, dashes or underscores." });
-      if (String(pass).length < 6) return Promise.resolve({ ok: false, msg: "Password needs at least 6 characters." });
+      if (!String(pass)) return Promise.resolve({ ok: false, msg: "Type a password (any password is fine)." });
       var users = read("gka-users", {});
       if (users[user]) return Promise.resolve({ ok: false, msg: "That username is taken." });
       return hash(user, pass).then(function (h) {
