@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a flight - GlazedKimpabAir</title>
+<link rel="icon" type="image/png" href="Screenshot_2026-04-15_212708-removebg-preview.png">
+<link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  main { max-width: 1100px; margin: 0 auto; padding: 30px 20px 10px; }
+  h1 { font-size: 30px; margin: 0 0 8px; color: var(--navy); }
+  h2 { font-size: 20px; margin: 26px 0 8px; color: var(--navy); }
+  .dark h1, .dark h2 { color: #fff; }
+  .note { color: var(--muted); font-size: 14px; max-width: 70ch; }
+
+  form.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; border: 1px solid var(--line); border-top: 4px solid var(--red); padding: 14px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 2px; }
+  input, select { font: inherit; padding: 7px 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+  form.row select, form.row input { width: 170px; }
+  button.go { font: inherit; font-weight: bold; background: var(--red); color: #fff; border: 0; padding: 9px 18px; cursor: pointer; }
+  button.go:hover { background: #a50d25; }
+  button.link { font: inherit; background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+  .err { color: var(--red); }
+
+  .flight { display: flex; gap: 20px; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .leg { margin: 2px 0; }
+  .leg b { font-size: 18px; }
+  .leg span { color: var(--muted); font-size: 14px; }
+  .stop { color: var(--muted); font-size: 13px; margin: 4px 0 4px 12px; }
+  .fares { display: flex; gap: 8px; flex-shrink: 0; }
+  .fares button { font: inherit; padding: 8px 12px; border: 1px solid var(--navy); background: var(--bg); color: var(--text); cursor: pointer; text-align: left; }
+  .fares button:hover { background: var(--panel); }
+  .fares small { display: block; color: var(--muted); }
+
+  .box { background: var(--panel); border: 1px solid var(--line); padding: 12px 14px; margin: 10px 0; }
+  .pax { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
+  .hidden { display: none; }
+  .ref { font-size: 34px; letter-spacing: 3px; font-weight: bold; margin: 4px 0; }
+
+  @media (max-width: 700px) {
+    form.row select, form.row input { width: 100%; }
+    form.row > div { flex: 1 1 100%; }
+    .flight { flex-direction: column; align-items: flex-start; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <a href="index.html"><img src="GlazedKimpabAir-removebg-preview-removebg-preview.png" alt="GlazedKimpabAir"></a>
+    <a href="index.html">Home</a>
+    <a href="book.html">Book a flight</a>
+    <a href="fleet.html">Fleet</a>
+    <a href="destinations.html">Destinations</a>
+    <a href="announcements.html">Announcements</a>
+    <a href="about.html">About us</a>
+    <button id="darkToggle" type="button">Dark mode</button>
+  </div>
+</header>
+
+<main>
+  <h1>Book a flight</h1>
+  <p class="note">GlazedKimpabAir is made up, so nothing here is a real booking. Please don't type in real personal details.</p>
+
+  <form class="row" id="searchForm" method="get" action="book.html">
+    <div><label for="from">From</label><select id="from" name="from"></select></div>
+    <div><label for="to">To</label><select id="to" name="to"></select></div>
+    <div><label for="date">Depart</label><input id="date" name="date" type="date" required></div>
+    <div><label for="pax">Passengers</label><select id="pax" name="pax"></select></div>
+    <button class="go" type="submit">Search flights</button>
+  </form>
+
+  <div id="results"></div>
+  <div id="passengers" class="hidden"></div>
+  <div id="done" class="hidden"></div>
+</main>
+
+<footer>
+  <div>GlazedKimpabAir is a made-up airline for a hobby project. You can't actually book flights here.</div>
+</footer>
+
+<script>
+  // ---- dark mode ----
+  var body = document.body;
+  var toggle = document.getElementById("darkToggle");
+  try { if (localStorage.getItem("gka-dark") === "1") body.classList.add("dark"); } catch (e) {}
+  function label() { toggle.textContent = body.classList.contains("dark") ? "Light mode" : "Dark mode"; }
+  label();
+  toggle.onclick = function () {
+    body.classList.toggle("dark");
+    try { localStorage.setItem("gka-dark", body.classList.contains("dark") ? "1" : "0"); } catch (e) {}
+    label();
+  };
+
+  // ---- data ----
+  // every route goes through Seoul (ICN). dur = minutes in the air.
+  var AIRPORTS = {
+    ICN: { city: "Seoul", off: 540 }, CJU: { city: "Jeju", off: 540 }, HND: { city: "Tokyo", off: 540 },
+    SIN: { city: "Singapore", off: 480 }, CPH: { city: "Copenhagen", off: 60 }
+  };
+  var ROUTES = {
+    CJU: { dur: 70,  price: 59000,  base: 100, times: ["07:10", "10:30", "14:45", "18:20"], planes: ["ATR 72-600"] },
+    HND: { dur: 135, price: 189000, base: 200, times: ["08:30", "13:15", "19:40"], planes: ["Airbus A320neo", "Boeing 737 MAX 8", "Airbus A320neo"] },
+    SIN: { dur: 390, price: 349000, base: 300, times: ["10:05", "22:15"], planes: ["Boeing 767-300ER"] },
+    CPH: { dur: 630, price: 989000, base: 700, times: ["11:30"], planes: ["Airbus A350-1000"] }
+  };
+  var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+  var from = params.get("from") || "", to = params.get("to") || "";
+  var dateStr = params.get("date") || "";
+  var pax = Math.min(6, Math.max(1, parseInt(params.get("pax"), 10) || 1));
+  var itins = [], chosen = null;
+
+  function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function money(n) { return "\u20A9" + n.toLocaleString("en-US"); }
+  function dur(min) { return Math.floor(min / 60) + "h " + (min % 60 < 10 ? "0" : "") + (min % 60) + "m"; }
+
+  // Copenhagen uses summer time from the last Sunday of March to the last Sunday of October
+  function lastSun(y, m) { var d = new Date(Date.UTC(y, m + 1, 0)); return d.getUTCDate() - d.getUTCDay(); }
+  function offset(code, ms) {
+    if (code !== "CPH") return AIRPORTS[code].off;
+    var y = new Date(ms).getUTCFullYear();
+    return ms >= Date.UTC(y, 2, lastSun(y, 2), 1) && ms < Date.UTC(y, 9, lastSun(y, 9), 1) ? 120 : 60;
+  }
+  function local(code, utc) { return new Date(utc + offset(code, utc) * 60000); }
+  function hhmm(d) { return ("0" + d.getUTCHours()).slice(-2) + ":" + ("0" + d.getUTCMinutes()).slice(-2); }
+  function dayLabel(d) { return DAYS[d.getUTCDay()] + " " + d.getUTCDate() + " " + MONTHS[d.getUTCMonth()]; }
+
+  // flights between ICN and one other airport, on day (y, m, d)
+  function legsOn(a, b, y, m, d) {
+    var key = a === "ICN" ? b : a, r = ROUTES[key], out = [];
+    for (var i = 0; i < r.times.length; i++) {
+      var t = r.times[i].split(":");
+      var asLocal = Date.UTC(y, m, d, +t[0], +t[1]);
+      var dep = asLocal - offset(a, asLocal) * 60000;
+      out.push({
+        from: a, to: b, dep: dep, arr: dep + r.dur * 60000, mins: r.dur,
+        no: "GK" + (r.base + 2 * i + (a === "ICN" ? 1 : 2)),
+        plane: r.planes[i % r.planes.length],
+        price: Math.round(r.price * (1 + 0.04 * (i % 3)) / 100) * 100
+      });
+    }
+    return out;
+  }
+
+  function search() {
+    var p = dateStr.split("-"), y = +p[0], m = +p[1] - 1, d = +p[2], list = [];
+    if (from === "ICN" || to === "ICN") {
+      legsOn(from, to, y, m, d).forEach(function (l) { list.push([l]); });
+    } else {
+      // change in Seoul: take the first onward flight at least 90 minutes after landing
+      legsOn(from, "ICN", y, m, d).forEach(function (l1) {
+        for (var k = 0; k < 3; k++) {
+          var next = legsOn("ICN", to, y, m, d + k).filter(function (l2) { return l2.dep >= l1.arr + 90 * 60000; });
+          if (next.length) { list.push([l1, next[0]]); break; }
+        }
+      });
+    }
+    return list;
+  }
+
+  function fare(it) { return it.reduce(function (s, l) { return s + l.price; }, 0); }
+  function legHtml(l) {
+    var a = local(l.from, l.dep), b = local(l.to, l.arr);
+    var plus = b.getUTCDate() !== a.getUTCDate() ? " (" + dayLabel(b) + ")" : "";
+    return '<div class="leg"><b>' + hhmm(a) + " " + l.from + " \u2192 " + hhmm(b) + " " + l.to + "</b>" + plus +
+      ' <span>' + l.no + " \u00B7 " + l.plane + " \u00B7 " + dur(l.mins) + "</span></div>";
+  }
+  function itinHtml(it) {
+    var h = legHtml(it[0]);
+    if (it[1]) h += '<div class="stop">Change in Seoul (ICN), ' + dur(Math.round((it[1].dep - it[0].arr) / 60000)) + ' layover</div>' + legHtml(it[1]);
+    return h;
+  }
+
+  function showResults() {
+    $("passengers").className = "hidden";
+    $("done").className = "hidden";
+    $("results").className = "";
+    var h = '<h2>' + AIRPORTS[from].city + " (" + from + ") to " + AIRPORTS[to].city + " (" + to + ")</h2>";
+    var p = dateStr.split("-");
+    h += '<p class="note">' + dayLabel(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]))) + ", " + pax + (pax > 1 ? " passengers" : " passenger") +
+      ". Prices are per person. Times are local.</p>";
+    itins.forEach(function (it, i) {
+      var e = fare(it);
+      h += '<div class="flight"><div>' + itinHtml(it) + '</div><div class="fares">' +
+        '<button type="button" onclick="pick(' + i + ',\'Economy\')">Economy<small>' + money(e) + '</small></button>' +
+        '<button type="button" onclick="pick(' + i + ',\'Business\')">Business<small>' + money(e * 3) + '</small></button></div></div>';
+    });
+    $("results").innerHTML = h;
+  }
+
+  function total() { return fare(chosen.it) * (chosen.cabin === "Business" ? 3 : 1) * pax; }
+
+  function pick(i, cabin) {
+    chosen = { it: itins[i], cabin: cabin };
+    var h = '<h2>Passenger details</h2><div class="box">' + itinHtml(chosen.it) +
+      '<div class="stop" style="margin-left:0">' + cabin + " \u00B7 " + pax + (pax > 1 ? " passengers" : " passenger") + " \u00B7 total " + money(total()) + '</div></div>' +
+      '<p><button type="button" class="link" onclick="showResults()">Choose a different flight</button></p>' +
+      '<form id="payForm">';
+    for (var n = 1; n <= pax; n++) {
+      h += '<div class="pax"><div><label>Passenger ' + n + ' first name</label><input name="fn" required></div>' +
+        '<div><label>Last name</label><input name="ln" required></div></div>';
+    }
+    h += '<div class="pax"><div><label for="email">Email</label><input id="email" name="email" type="email" required></div></div>' +
+      '<button class="go" type="submit">Confirm booking</button></form>';
+    $("passengers").innerHTML = h;
+    $("results").className = "hidden";
+    $("passengers").className = "";
+    $("payForm").onsubmit = confirmBooking;
+    window.scrollTo(0, 0);
+  }
+
+  function confirmBooking(e) {
+    e.preventDefault();
+    var f = e.target, fn = f.elements["fn"], ln = f.elements["ln"], names = [], chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", ref = "";
+    var list = fn.length ? Array.prototype.slice.call(fn) : [fn];
+    var list2 = ln.length ? Array.prototype.slice.call(ln) : [ln];
+    for (var i = 0; i < list.length; i++) names.push(esc(list[i].value.trim() + " " + list2[i].value.trim()));
+    for (var j = 0; j < 6; j++) ref += chars.charAt(Math.floor(Math.random() * chars.length));
+    $("passengers").className = "hidden";
+    $("done").innerHTML = '<h2>Booking confirmed</h2><p>Your booking reference:</p><div class="ref">' + ref + '</div>' +
+      '<div class="box">' + itinHtml(chosen.it) + '<div class="stop" style="margin-left:0">' + chosen.cabin + " \u00B7 total " + money(total()) + '</div></div>' +
+      '<p>Passengers: ' + names.join(", ") + '</p>' +
+      '<p class="note">Remember, this airline is fictional, so nobody is expecting you at Incheon. A confirmation email was not sent.</p>' +
+      '<p><a href="book.html">Book another flight</a> \u00B7 <a href="index.html">Back to home</a></p>';
+    $("done").className = "";
+    window.scrollTo(0, 0);
+  }
+
+  // ---- search form ----
+  function fillSelect(sel, value, blank) {
+    sel.innerHTML = blank ? '<option value="">Choose...</option>' : "";
+    Object.keys(AIRPORTS).forEach(function (c) {
+      sel.innerHTML += '<option value="' + c + '"' + (c === value ? " selected" : "") + ">" + AIRPORTS[c].city + " (" + c + ")</option>";
+    });
+  }
+  fillSelect($("from"), from || "ICN", false);
+  fillSelect($("to"), to, true);
+  $("to").required = true;
+  for (var n = 1; n <= 6; n++) $("pax").innerHTML += '<option value="' + n + '"' + (n === pax ? " selected" : "") + ">" + n + "</option>";
+  $("date").min = new Date().toISOString().slice(0, 10);
+  $("date").value = dateStr || new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
+
+  if (from && to && dateStr) {
+    if (!AIRPORTS[from] || !AIRPORTS[to]) {
+      $("results").innerHTML = '<p class="err">We don\'t fly to that airport.</p>';
+    } else if (from === to) {
+      $("results").innerHTML = '<p class="err">Please pick two different airports.</p>';
+    } else if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+      $("results").innerHTML = '<p class="err">That date doesn\'t look right.</p>';
+    } else {
+      itins = search();
+      showResults();
+    }
+  } else {
+    $("results").innerHTML = '<p class="note">Choose where you want to go and a date, then press search.</p>';
+  }
+</script>
+
+</body>
+</html>
