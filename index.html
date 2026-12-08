@@ -58,7 +58,7 @@
     color: var(--muted);
     margin-bottom: 2px;
   }
-  .search input {
+  .search input, .search select {
     font: inherit;
     padding: 7px 8px;
     border: 1px solid var(--line);
@@ -136,6 +136,7 @@
   <div class="bar">
     <a href="index.html"><img src="GlazedKimpabAir-removebg-preview-removebg-preview.png" alt="GlazedKimpabAir"></a>
     <a href="index.html">Home</a>
+    <a href="book.html">Book a flight</a>
     <a href="fleet.html">Fleet</a>
     <a href="destinations.html">Destinations</a>
     <a href="announcements.html">Announcements</a>
@@ -152,13 +153,29 @@
 </div>
 
 <div class="search">
-  <form id="searchForm">
-    <div><label for="from">From</label><input id="from" value="Seoul (ICN)"></div>
-    <div><label for="to">To</label><input id="to" placeholder="City or airport"></div>
-    <div><label for="date">Depart</label><input id="date" type="date"></div>
+  <form id="searchForm" action="book.html" method="get">
+    <div><label for="from">From</label>
+      <select id="from" name="from">
+        <option value="ICN" selected>Seoul (ICN)</option>
+        <option value="CJU">Jeju (CJU)</option>
+        <option value="HND">Tokyo (HND)</option>
+        <option value="SIN">Singapore (SIN)</option>
+        <option value="CPH">Copenhagen (CPH)</option>
+      </select></div>
+    <div><label for="to">To</label>
+      <select id="to" name="to" required>
+        <option value="">Choose...</option>
+        <option value="ICN">Seoul (ICN)</option>
+        <option value="CJU">Jeju (CJU)</option>
+        <option value="HND">Tokyo (HND)</option>
+        <option value="SIN">Singapore (SIN)</option>
+        <option value="CPH">Copenhagen (CPH)</option>
+      </select></div>
+    <div><label for="date">Depart</label><input id="date" name="date" type="date" required></div>
+    <div><label for="pax">Passengers</label>
+      <select id="pax" name="pax"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
     <button type="submit">Search flights</button>
   </form>
-  <p id="msg"></p>
 </div>
 
 <main>
@@ -225,11 +242,9 @@
     label();
   };
 
-  document.getElementById("searchForm").onsubmit = function (e) {
-    e.preventDefault();
-    document.getElementById("msg").textContent =
-      "Booking isn't open yet. This airline is fictional.";
-  };
+  var dateBox = document.getElementById("date");
+  dateBox.min = new Date().toISOString().slice(0, 10);
+  dateBox.value = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
 </script>
 
 </body>
