@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My account - GlazedKimpabAir</title>
+<link rel="icon" type="image/png" href="Screenshot_2026-04-15_212708-removebg-preview.png">
+<link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  main { max-width: 1100px; margin: 0 auto; padding: 30px 20px 10px; }
+  h1 { font-size: 30px; margin: 0 0 8px; color: var(--navy); }
+  h2 { font-size: 20px; margin: 0 0 10px; color: var(--navy); }
+  .dark h1, .dark h2 { color: #fff; }
+  .note { color: var(--muted); font-size: 14px; max-width: 70ch; }
+  .err { color: var(--red); min-height: 1.4em; margin: 8px 0 0; }
+
+  .two { display: flex; gap: 30px; flex-wrap: wrap; margin-top: 20px; }
+  .two form { border: 1px solid var(--line); border-top: 4px solid var(--red); padding: 14px; width: 320px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 2px; }
+  input { font: inherit; padding: 7px 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); width: 100%; }
+  button.go { font: inherit; font-weight: bold; background: var(--red); color: #fff; border: 0; padding: 9px 18px; cursor: pointer; margin-top: 14px; }
+  button.go:hover { background: #a50d25; }
+  button.link { font: inherit; background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+
+  .top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px; }
+  .booking { border: 1px solid var(--line); padding: 12px 14px; margin: 14px 0; max-width: 760px; }
+  .booking .head { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .booking .ref { font-weight: bold; letter-spacing: 2px; font-size: 18px; }
+  .tag { font-size: 13px; color: var(--muted); border: 1px solid var(--line); padding: 1px 8px; }
+  .tag.up { color: var(--navy); border-color: var(--navy); }
+  .dark .tag.up { color: #8fb4ee; border-color: #8fb4ee; }
+  .leg b { font-size: 18px; }
+  .leg span { color: var(--muted); font-size: 14px; }
+  .stop { color: var(--muted); font-size: 13px; margin: 4px 0 4px 12px; }
+  .booking p { margin: 6px 0 0; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <a href="index.html"><img src="GlazedKimpabAir-removebg-preview-removebg-preview.png" alt="GlazedKimpabAir"></a>
+    <a href="index.html">Home</a>
+    <a href="book.html">Book a flight</a>
+    <a href="fleet.html">Fleet</a>
+    <a href="destinations.html">Destinations</a>
+    <a href="announcements.html">Announcements</a>
+    <a href="about.html">About us</a>
+    <a href="account.html" id="accountLink">Log in</a>
+    <button id="darkToggle" type="button">Dark mode</button>
+  </div>
+</header>
+
+<main id="page"></main>
+
+<footer>
+  <div>GlazedKimpabAir is a made-up airline for a hobby project. You can't actually book flights here.</div>
+</footer>
+
+<script src="gka.js"></script>
+<script>
+  var body = document.body;
+  var toggle = document.getElementById("darkToggle");
+  try { if (localStorage.getItem("gka-dark") === "1") body.classList.add("dark"); } catch (e) {}
+  function label() { toggle.textContent = body.classList.contains("dark") ? "Light mode" : "Dark mode"; }
+  label();
+  toggle.onclick = function () {
+    body.classList.toggle("dark");
+    try { localStorage.setItem("gka-dark", body.classList.contains("dark") ? "1" : "0"); } catch (e) {}
+    label();
+  };
+
+  function show() {
+    var user = GKA.current();
+    if (!user) { showLogin(); } else { showBookings(user); }
+    updateNav();
+  }
+
+  function showLogin() {
+    $("page").innerHTML =
+      '<h1>Log in</h1>' +
+      '<p class="note">Log in to see your bookings, or make an account. Accounts are saved in this browser only, so they won\'t follow you to another device. Please don\'t reuse a real password.</p>' +
+      '<div class="two">' +
+      '<form id="loginForm"><h2>I have an account</h2>' +
+      '<label for="lu">Username</label><input id="lu" autocomplete="username">' +
+      '<label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password">' +
+      '<button class="go" type="submit">Log in</button><p class="err" id="lerr"></p></form>' +
+      '<form id="regForm"><h2>Create an account</h2>' +
+      '<label for="ru">Username</label><input id="ru" autocomplete="username">' +
+      '<label for="rp">Password (6+ characters)</label><input id="rp" type="password" autocomplete="new-password">' +
+      '<button class="go" type="submit">Create account</button><p class="err" id="rerr"></p></form>' +
+      '</div>';
+
+    $("loginForm").onsubmit = function (e) {
+      e.preventDefault();
+      GKA.login($("lu").value, $("lp").value).then(function (r) {
+        if (r.ok) show(); else $("lerr").textContent = r.msg;
+      });
+    };
+    $("regForm").onsubmit = function (e) {
+      e.preventDefault();
+      GKA.register($("ru").value, $("rp").value).then(function (r) {
+        if (r.ok) show(); else $("rerr").textContent = r.msg;
+      });
+    };
+  }
+
+  function showBookings(user) {
+    var list = GKA.bookings().slice().sort(function (a, b) { return a.itin[0].dep - b.itin[0].dep; });
+    var h = '<div class="top"><h1>My bookings</h1><div>Logged in as <b>' + esc(user) +
+      '</b> \u00B7 <button class="link" id="logout" type="button">Log out</button></div></div>';
+
+    if (!list.length) {
+      h += '<p>You haven\'t booked anything yet. <a href="book.html">Book a flight</a></p>';
+    } else {
+      list.forEach(function (b) {
+        var first = b.itin[0], last = b.itin[b.itin.length - 1];
+        var upcoming = first.dep > Date.now();
+        h += '<div class="booking"><div class="head"><span class="ref">' + esc(b.ref) + '</span>' +
+          '<span class="tag' + (upcoming ? ' up' : '') + '">' + (upcoming ? "Upcoming" : "Past") + '</span></div>' +
+          '<div class="note">' + dayLabel(local(first.from, first.dep)) + ' \u00B7 ' + AIRPORTS[first.from].city + ' to ' + AIRPORTS[last.to].city + '</div>' +
+          itinHtml(b.itin) +
+          '<p>' + esc(b.cabin) + ' \u00B7 ' + b.names.map(esc).join(", ") + ' \u00B7 total ' + money(b.total) + '</p>' +
+          '<p><button class="link" type="button" data-ref="' + esc(b.ref) + '">Cancel booking</button></p></div>';
+      });
+      h += '<p><a href="book.html">Book another flight</a></p>';
+    }
+    $("page").innerHTML = h;
+
+    $("logout").onclick = function () { GKA.logout(); show(); };
+    var btns = document.querySelectorAll("button[data-ref]");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].onclick = function () {
+        if (confirm("Cancel this booking?")) { GKA.removeBooking(this.getAttribute("data-ref")); show(); }
+      };
+    }
+  }
+
+  show();
+</script>
+
+</body>
+</html>
