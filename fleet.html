@@ -75,28 +75,103 @@
   /* scroll showcase */
   .track { position: relative; }
   .stage {
+    --muted: #35506f;
     position: sticky;
     top: 0;
     height: 100vh;
     min-height: 560px;
-    background: var(--panel);
-    border-bottom: 1px solid var(--line);
     overflow: hidden;
+    background: linear-gradient(#6fa8dc 0%, #9cc4ea 55%, #c4ddf2 100%);
+    border-bottom: 1px solid var(--line);
   }
-  .stage .in { max-width: 1100px; margin: 0 auto; padding: 24px 20px 0; }
+  .dark .stage {
+    --muted: #9fb0cc;
+    background: linear-gradient(#0a1020 0%, #15233b 60%, #1f3150 100%);
+  }
+  .stage .in { position: relative; z-index: 3; max-width: 1100px; margin: 0 auto; padding: 24px 20px 0; }
   .stage h1 { margin: 0 0 4px; }
   .stage .intro { margin-bottom: 20px; }
+
+  /* clouds */
+  .sky { position: absolute; inset: 0; z-index: 1; pointer-events: none; will-change: transform; }
+  .sky.front { z-index: 4; }
+  .cloud {
+    position: absolute;
+    left: 0;
+    top: var(--y, 10%);
+    width: 360px;
+    height: 120px;
+    opacity: var(--op, .6);
+    background:
+      radial-gradient(closest-side, #fff, rgba(255,255,255,0)) 0% 70% / 38% 70% no-repeat,
+      radial-gradient(closest-side, #fff, rgba(255,255,255,0)) 22% 30% / 44% 95% no-repeat,
+      radial-gradient(closest-side, #fff, rgba(255,255,255,0)) 52% 45% / 46% 90% no-repeat,
+      radial-gradient(closest-side, #fff, rgba(255,255,255,0)) 82% 65% / 36% 65% no-repeat;
+    animation: drift var(--dur, 120s) linear infinite;
+    animation-delay: var(--delay, 0s);
+    will-change: transform;
+  }
+  .dark .cloud { opacity: calc(var(--op, .6) * .35); }
+  @keyframes drift {
+    from { transform: translateX(-460px) scale(var(--s, 1)); }
+    to   { transform: translateX(105vw) scale(var(--s, 1)); }
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  /* aircraft */
+  .planes {
+    position: absolute;
+    left: 50%;
+    bottom: calc(5vh + 30px);
+    transform: translateX(-50%);
+    width: min(1100px, 100%);
+    height: min(46vh, 400px);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .pslot { position: absolute; left: 20px; right: 20px; top: 0; bottom: 0; }
+  .pslot img {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: min(900px, 82%);
+    height: 100%;
+    object-fit: contain;
+    object-position: right bottom;
+    filter: drop-shadow(0 16px 14px rgba(8, 25, 60, .28));
+    animation: bob 7s ease-in-out infinite;
+  }
+
+  /* layers swap with a slide / fade when the active aircraft changes */
+  .famL, .layer, .pslot {
+    transition: opacity .5s ease, transform .8s cubic-bezier(.22, .8, .25, 1), visibility 0s;
+  }
+  .famL.before, .famL.after, .layer.before, .layer.after, .pslot.before, .pslot.after {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .5s ease, transform .8s cubic-bezier(.22, .8, .25, 1), visibility 0s .8s;
+  }
+  .famL.after  { transform: translateY(calc(-50% + 30px)); }
+  .famL.before { transform: translateY(calc(-50% - 30px)); }
+  .layer.after  { transform: translateY(24px); }
+  .layer.before { transform: translateY(-24px); }
+  .pslot.after  { transform: translateX(75vw); }
+  .pslot.before { transform: translateX(-75vw); }
+
   .grid {
     display: grid;
     grid-template-columns: 230px 170px 1fr;
     gap: 36px;
-    height: min(66vh, 560px);
+    height: min(50vh, 420px);
   }
   .fam, .det { position: relative; }
   .famL {
     position: absolute;
     left: 0; right: 0; top: 50%;
-    transform: translateY(calc(-50% + var(--o, 0) * 36px));
+    transform: translateY(-50%);
   }
   .famL small {
     display: block;
@@ -135,14 +210,7 @@
   .pick li.on { color: var(--navy); font-weight: bold; border-left-color: var(--red); }
   .dark .pick li.on { color: #fff; }
 
-  .layer {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .layer .top { flex: none; transform: translateY(calc(var(--o, 0) * 28px)); }
+  .layer { position: absolute; inset: 0; }
   .layer h2 { margin: 0 0 8px; font-size: 32px; color: var(--navy); }
   .dark .layer h2 { color: #fff; }
   .layer table { min-width: 0; width: auto; border: 0; }
@@ -157,30 +225,30 @@
   }
   .layer td { font-weight: bold; }
   .layer p { margin: 8px 0 0; max-width: 52ch; }
-  .layer .photo {
-    flex: 1;
-    min-height: 0;
-    transform: translateX(calc(var(--o, 0) * 120px));
-  }
-  .layer .photo img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    border: 1px solid var(--line);
-  }
+
   .hint {
-    margin-top: 12px;
+    position: absolute;
+    left: 0; right: 0; bottom: 10px;
+    z-index: 5;
+    text-align: center;
     font-size: 13px;
-    color: var(--muted);
+    color: var(--navy);
+  }
+  .dark .hint { color: #c9d6ec; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cloud, .pslot img { animation: none; }
+    .famL, .layer, .pslot { transition: opacity .3s ease; }
   }
 
   h2.all { font-size: 22px; margin: 0 0 8px; color: var(--navy); }
   .dark h2.all { color: #fff; }
 
   @media (max-width: 700px) {
-    .grid { grid-template-columns: 100px 1fr; gap: 16px; height: min(62vh, 520px); }
+    .grid { grid-template-columns: 100px 1fr; gap: 16px; height: min(48vh, 380px); }
     .fam { display: none; }
+    .planes { height: min(34vh, 260px); bottom: calc(7vh + 30px); }
+    .pslot img { width: 100%; }
     .pick li { font-size: 13px; padding-left: 8px; }
     .layer h2 { font-size: 24px; }
     .layer p { display: none; }
@@ -200,12 +268,15 @@
     <a href="destinations.html">Destinations</a>
     <a href="announcements.html">Announcements</a>
     <a href="about.html">About us</a>
+    <a href="account.html" id="accountLink">Log in</a>
     <button id="darkToggle" type="button">Dark mode</button>
   </div>
 </header>
 
 <section class="track" id="track">
   <div class="stage" id="stage">
+    <div class="sky" id="skyBack" aria-hidden="true"></div>
+    <div class="planes" id="planes"></div>
     <div class="in">
       <h1>Our fleet</h1>
       <p class="intro">Scroll to flick through the aircraft. The full list is further down.</p>
@@ -214,8 +285,9 @@
         <div class="pick"><ul id="pick"></ul></div>
         <div class="det" id="det"></div>
       </div>
-      <div class="hint" id="hint"></div>
     </div>
+    <div class="sky front" id="skyFront" aria-hidden="true"></div>
+    <div class="hint" id="hint"></div>
   </div>
 </section>
 
@@ -385,6 +457,7 @@
   <div>GlazedKimpabAir is a made-up airline for a hobby project. You can't actually book flights here.</div>
 </footer>
 
+<script src="gka.js"></script>
 <script>
   var body = document.body;
   var toggle = document.getElementById("darkToggle");
@@ -411,18 +484,28 @@
   // scroll showcase
   (function () {
     var aircraft = [
-      { fam: "Boeing", big: "777", short: "777-300ER", name: "Boeing 777-300ER", seats: "350-550", range: "13,650 km", type: "Wide-body",
-        desc: "A big twin-engine long-haul jet for our busiest routes.", img: "fleet-777-300er.jpg" },
-      { fam: "Boeing", big: "787", short: "787-9", name: "Boeing 787-9 Dreamliner", seats: "290-330", range: "14,140 km", type: "Wide-body",
-        desc: "Efficient long-haul twin with big windows and a quiet, comfortable cabin.", img: "fleet-787-9.jpg" },
-      { fam: "Airbus", big: "A318", short: "A318", name: "Airbus A318", seats: "107-132", range: "5,700 km", type: "Narrow-body",
-        desc: "The smallest jet in the A320 family, good for thinner routes and short hops.", img: "fleet-a318.jpg" },
-      { fam: "Airbus", big: "A319neo", short: "A319neo", name: "Airbus A319neo", seats: "140-160", range: "6,850 km", type: "Narrow-body",
-        desc: "A shorter A320neo with the same new engines, for routes that need a bit less capacity.", img: "fleet-a319neo.jpg" },
-      { fam: "Boeing", big: "737", short: "737 MAX 8", name: "Boeing 737 MAX 8", seats: "162-178", range: "6,570 km", type: "Narrow-body",
-        desc: "Modern narrowbody for medium-haul, with better fuel burn.", img: "fleet-737max8.jpg" },
-      { fam: "Airbus", big: "A350", short: "A350-1000", name: "Airbus A350-1000", seats: "350-410", range: "16,100 km", type: "Wide-body",
-        desc: "Flagship long-haul. Next-gen comfort and very quiet cabins.", img: "fleet-a350-1000.jpg" }
+      { fam: "Boeing", big: "777", name: "Boeing 777-300ER", seats: "350-550", range: "13,650 km", type: "Wide-body",
+        desc: "A big twin-engine long-haul jet for our busiest routes.", img: "fleet-cut-777.png" },
+      { fam: "Boeing", big: "787", name: "Boeing 787-9 Dreamliner", seats: "290-330", range: "14,140 km", type: "Wide-body",
+        desc: "Efficient long-haul twin with big windows and a quiet, comfortable cabin.", img: "fleet-cut-787.png" },
+      { fam: "Airbus", big: "A350", name: "Airbus A350-1000", seats: "350-410", range: "16,100 km", type: "Wide-body",
+        desc: "Flagship long-haul. Next-gen comfort and very quiet cabins.", img: "fleet-cut-a350.png" },
+      { fam: "Airbus", big: "A320", name: "Airbus A320neo", seats: "150-180", range: "6,300 km", type: "Narrow-body",
+        desc: "Our workhorse for domestic, regional and short international flights.", img: "fleet-cut-a320.png" },
+      { fam: "Boeing", big: "747", name: "Boeing 747-200 \u201CThe Kimbap Queen\u201D", seats: "366-452", range: "12,700 km", type: "Wide-body",
+        desc: "Our legacy jumbo, restored for special heritage flights.", img: "fleet-cut-747.png" },
+      { fam: "Boeing", big: "767", name: "Boeing 767-300ER", seats: "218-269", range: "11,000 km", type: "Wide-body",
+        desc: "Twin-aisle aircraft for mid-range international routes.", img: "fleet-cut-767.png" }
+    ];
+
+    // clouds: y = height from the top (%), s = size, dur = seconds to cross, delay = start offset, op = opacity
+    var cloudsBack = [
+      { y: 6,  s: 1.3, dur: 140, delay: -20,  op: .55 }, { y: 18, s: .8, dur: 110, delay: -70,  op: .5 },
+      { y: 30, s: 1.1, dur: 160, delay: -120, op: .6 },  { y: 44, s: .7, dur: 95,  delay: -40,  op: .45 },
+      { y: 10, s: .9,  dur: 125, delay: -95,  op: .5 },  { y: 52, s: 1.2, dur: 150, delay: -60, op: .55 }
+    ];
+    var cloudsFront = [
+      { y: 74, s: 1.7, dur: 75, delay: -15, op: .4 }, { y: 86, s: 2.2, dur: 95, delay: -60, op: .35 }
     ];
 
     var N = aircraft.length, ITEM = 44, SCROLL_PER = 0.55;
@@ -431,38 +514,67 @@
     var famBox = document.getElementById("fam");
     var detBox = document.getElementById("det");
     var pickBox = document.getElementById("pick");
+    var planeBox = document.getElementById("planes");
+    var skyBack = document.getElementById("skyBack");
+    var skyFront = document.getElementById("skyFront");
     var hint = document.getElementById("hint");
-    var famEls = [], detEls = [], liEls = [];
-    var cur = 0, target = 0, running = false;
+    var famEls = [], detEls = [], planeEls = [], liEls = [];
+    var cur = 0, target = 0, running = false, state = -1;
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function addClouds(box, list) {
+      for (var i = 0; i < list.length; i++) {
+        var c = document.createElement("i");
+        c.className = "cloud";
+        c.style.cssText = "--y:" + list[i].y + "%;--s:" + list[i].s + ";--dur:" + list[i].dur + "s;--delay:" + list[i].delay + "s;--op:" + list[i].op;
+        box.appendChild(c);
+      }
+    }
+    addClouds(skyBack, cloudsBack);
+    addClouds(skyFront, cloudsFront);
 
     for (var i = 0; i < N; i++) {
       var a = aircraft[i];
 
       var f = document.createElement("div");
-      f.className = "famL";
       f.innerHTML = "<small>" + a.fam + " family</small><b>" + a.big + "</b>";
       famBox.appendChild(f);
       famEls.push(f);
 
       var d = document.createElement("div");
-      d.className = "layer";
       d.innerHTML =
         '<div class="top"><h2>' + a.name + '</h2><table>' +
         '<tr><th>Seats</th><td>' + a.seats + '</td></tr>' +
         '<tr><th>Range</th><td>' + a.range + '</td></tr>' +
         '<tr><th>Type</th><td>' + a.type + '</td></tr>' +
         '<tr><th>Maker</th><td>' + a.fam + '</td></tr>' +
-        '</table><p>' + a.desc + '</p></div>' +
-        '<div class="photo"><img src="' + a.img + '" alt="' + a.name + '"></div>';
+        '</table><p>' + a.desc + '</p></div>';
       detBox.appendChild(d);
       detEls.push(d);
 
+      var p = document.createElement("div");
+      p.innerHTML = '<img src="' + a.img + '" alt="' + a.name + '">';
+      planeBox.appendChild(p);
+      planeEls.push(p);
+
       var li = document.createElement("li");
-      li.textContent = a.short;
+      li.textContent = a.big;
       li.onclick = (function (n) { return function () { goTo(n); }; })(i);
       pickBox.appendChild(li);
       liEls.push(li);
+    }
+
+    // which aircraft is "on": the others wait to the right (after) or have left (before)
+    function setState(n) {
+      state = n;
+      for (var i = 0; i < N; i++) {
+        var st = i < n ? " before" : i > n ? " after" : " on";
+        famEls[i].className = "famL" + st;
+        detEls[i].className = "layer" + st;
+        planeEls[i].className = "pslot" + st;
+        liEls[i].className = i === n ? "on" : "";
+      }
+      hint.textContent = n === N - 1 ? "Keep scrolling for the full list" : "Scroll for the next aircraft";
     }
 
     function maxScroll() { return track.offsetHeight - stage.offsetHeight; }
@@ -480,24 +592,17 @@
       var p = -track.getBoundingClientRect().top / maxScroll();
       p = Math.min(Math.max(p, 0), 1);
       target = p * (N - 1);
+      var near = Math.round(target);
+      if (near !== state) setState(near);
       if (!running) { running = true; requestAnimationFrame(tick); }
     }
 
+    // the list rolls smoothly, and the clouds shift a little as you scroll
     function draw() {
-      var near = Math.round(cur);
-      for (var i = 0; i < N; i++) {
-        var o = i - cur;
-        var op = Math.max(0, 1 - Math.abs(o) * 1.25);
-        famEls[i].style.setProperty("--o", o);
-        famEls[i].style.opacity = op;
-        detEls[i].style.setProperty("--o", o);
-        detEls[i].style.opacity = op;
-        detEls[i].style.visibility = op > 0 ? "visible" : "hidden";
-        liEls[i].style.opacity = Math.max(0.35, 1 - Math.abs(o) * 0.25);
-        liEls[i].className = i === near ? "on" : "";
-      }
+      for (var i = 0; i < N; i++) liEls[i].style.opacity = Math.max(0.35, 1 - Math.abs(i - cur) * 0.25);
       pickBox.style.transform = "translateY(" + ((2 - cur) * ITEM) + "px)";
-      hint.textContent = near === N - 1 ? "Keep scrolling for the full list" : "Scroll for the next aircraft";
+      skyBack.style.transform = "translateX(" + (-cur * 30) + "px)";
+      skyFront.style.transform = "translateX(" + (-cur * 90) + "px)";
     }
 
     function tick() {
@@ -510,9 +615,9 @@
     window.addEventListener("scroll", measure, { passive: true });
     window.addEventListener("resize", function () { sizeTrack(); measure(); });
     sizeTrack();
-    cur = target = 0;
+    setState(-1);              // everything waits off to the side...
     draw();
-    measure();
+    requestAnimationFrame(function () { setState(0); measure(); });   // ...then the first aircraft slides in
   })();
 </script>
 
